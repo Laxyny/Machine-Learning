@@ -1,0 +1,11 @@
+contrôle,résultat,décision,justification
+Valeurs manquantes,0 sur 12330 lignes,aucune imputation,aucune valeur manquante : pas d'imputation à prévoir dans le pipeline
+Doublons exacts,"125 doublons, dont 125 de durée totale 0 s",conservés,"sessions vides plausibles (visiteurs différents, pas d'identifiant) : les supprimer fausserait la part réelle des rebonds"
+"Valeurs impossibles (durées, pages, taux, SpecialDay, PageValues)","0 durée négative, 0 page négative, 0 taux hors [0, 1], 0 SpecialDay hors [0, 1]",aucune correction,toutes les valeurs sont dans leur domaine de définition
+0 page produit mais durée produit > 0,0 sessions,aucune correction,règle de cohérence entre comptage et durée : aucune session incohérente détectée
+"Codes techniques (OperatingSystems, Browser, Region, TrafficType)",entiers sans libellé,traités comme catégories (one-hot),un code n'est pas une quantité : Browser 4 n'est pas « deux fois » Browser 2
+Modalités rares de Browser,13 modalités dont 3 rares (< 20 sessions),regroupées (min_frequency=20),trop peu de sessions pour estimer un effet fiable : risque de surapprentissage
+Modalités rares de TrafficType,20 modalités dont 6 rares (< 20 sessions),regroupées (min_frequency=20),même raison que pour Browser
+Mois couverts,"10 mois présents, absents : Jan, Apr",limite signalée,le modèle ne pourra rien dire de janvier et d'avril (avertissement prévu dans l'API au J4)
+Répartition de VisitorType,"Returning_Visitor 10551, New_Visitor 1694, Other 85",conservée telle quelle,« Other » est rare mais ses 85 sessions dépassent le seuil de 20 : modalité gardée
+Déséquilibre de la cible,taux d'achat 0.155,"découpage stratifié, métriques adaptées",cible rare : l'accuracy seule serait trompeuse (voir 1.3.a)
