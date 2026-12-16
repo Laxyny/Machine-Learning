@@ -1,4 +1,4 @@
 modèle,accuracy,precision,recall,f1,roc_auc,temps_fit_s
-Random Forest optimisé,0.882,0.581,0.835,0.685,0.934,0.725
-Régression logistique,0.864,0.537,0.853,0.659,0.923,0.09
-MLP,0.846,0.501,0.869,0.635,0.928,7.249
+Random Forest optimisé,0.882,0.581,0.835,0.685,0.934,20.174
+Régression logistique,0.864,0.537,0.853,0.659,0.923,0.478
+MLP,0.846,0.501,0.869,0.635,0.928,33.775

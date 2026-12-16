@@ -19,3 +19,12 @@
 | Winner | 2.4 — Segmentation K-Means, choix du nombre de groupes, profils, actions marketing, comparaison avec Ward et export des segments. | `1927a40`, `28abdb9`, `25db6da` |
 
 **Vérifications finales du J2** — Harmonisation du choix du F1 avec l’objectif de rappel du J1, vérification des interprétations, réexécution du cahier et contrôle des deux exports.
+
+## Jour 3 — Évaluation, optimisation et réseau de neurones
+
+| Membre | Travail réalisé | Commits |
+|---|---|---|
+| Winner | 3.1 et 3.2 — Validation croisée, comparaison des modèles, optimisation du Random Forest et choix du seuil. | `2fc9141`, `718d1f9` |
+| Kevin | 3.3 et 3.4 — Évaluation sur le test, courbes ROC et de gains, bootstrap, courbe d’apprentissage, sauvegarde du pipeline et entraînement du MLP. | `35847dd` |
+| Widad | 3.5 et 3.6 — Expériences sur le réseau, diagnostic, comparaison ML/DL, export du tableau et analyse des limites. | `b3d6e8c`, `03f8e8a` |
+| Doralie | Réponses aux cinq questions de recul et comparaison d’un arbre seul au bagging (C3.1). | `6e08300` |
