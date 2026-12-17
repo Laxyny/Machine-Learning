@@ -1,4 +1,4 @@
-# Machine Learning — Projet A : prédire la conversion d'une session e-commerce
+# Machine Learning - Projet A : prédire la conversion d'une session e-commerce
 
 **Auteurs :** Winner, Widad, Doralie, Kevin — Mastère Dév, Data & IA, IPSSI.
 (Détail des contributions par jour : [`CONTRIBUTIONS.md`](CONTRIBUTIONS.md).)
@@ -218,14 +218,3 @@ Recette complète commentée : [`preuves_J4/recette_api.md`](preuves_J4/recette_
 données d'entraînement : prédiction moins fiable. » :
 
 ![Mois inconnu 200](preuves_J4/captures/05_mois_inconnu_jan_200.jpg)
-
-## 8. Auteurs
-
-| Membre | Contributions principales |
-|---|---|
-| **Winner** | J1 : 1.5 et complémentaires C1.1–C1.2 ; J2 : 2.4 (segmentation K-Means) ; J3 : 3.1 et 3.2 (validation croisée, optimisation, seuil) ; J4 : 4.2 et 4.3 (contrat Pydantic, API, erreurs, recette et captures). |
-| **Widad** | J1 : 1.2 et 1.3 ; J2 : 2.3 et 2.5 ; J3 : 3.5 et 3.6 ; J4 : 4.1 (entraînement et sérialisation du modèle). |
-| **Doralie** | J1 : 1.1 ; J2 : 2.1 ; J3 : 3.6 et complémentaire C3.1 ; J4 : note méthodologique, finalisation du README et questions de recul. |
-| **Kevin** | J1 : 1.4 ; J2 : 2.2 ; J3 : 3.3 et 3.4 ; J4 : 4.4 (interface Streamlit et feuille de style). |
-
-Projet réalisé dans le cadre du TP *Projet A – Conversion e-commerce*, IPSSI — Mastère Dév, Data & IA.
