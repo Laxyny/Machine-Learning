@@ -1,0 +1,72 @@
+{
+  "model_name": "Random Forest optimisé — probabilité d'achat d'une session (projet A)",
+  "model_version": "1.0.0",
+  "trained_at": "2026-12-17T09:13:22+00:00",
+  "python": "3.13.2",
+  "scikit_learn": "1.9.1",
+  "training_data": {
+    "file": "data/processed/projet_A/online_shoppers_intention.csv",
+    "sha256": "b3055ee355f59134d851d32641183cb4a8b45def7124d2f50442a042f358e0d9",
+    "rows_development": 9864,
+    "rows_test": 2466,
+    "purchase_rate": 0.1547
+  },
+  "split": {
+    "test_size": 0.2,
+    "stratify": "Revenue",
+    "random_state": 42
+  },
+  "input_features": [
+    "Administrative",
+    "Administrative_Duration",
+    "Informational",
+    "Informational_Duration",
+    "ProductRelated",
+    "ProductRelated_Duration",
+    "BounceRates",
+    "ExitRates",
+    "PageValues",
+    "SpecialDay",
+    "Month",
+    "OperatingSystems",
+    "Browser",
+    "Region",
+    "TrafficType",
+    "VisitorType",
+    "Weekend"
+  ],
+  "months_seen_in_training": [
+    "Aug",
+    "Dec",
+    "Feb",
+    "Jul",
+    "June",
+    "Mar",
+    "May",
+    "Nov",
+    "Oct",
+    "Sep"
+  ],
+  "hyperparameters": {
+    "n_estimators": 200,
+    "max_depth": 12,
+    "min_samples_leaf": 10,
+    "max_features": 0.5,
+    "class_weight": "balanced_subsample"
+  },
+  "decision_threshold": 0.63,
+  "threshold_rule": "F1 maximal sur les probabilités hors-échantillon (validation croisée à 5 plis sur le développement), jamais sur le test",
+  "test_metrics": {
+    "accuracy": 0.8917,
+    "precision": 0.6347,
+    "recall": 0.7094,
+    "f1": 0.67,
+    "roc_auc": 0.9303
+  },
+  "limits": [
+    "Une seule année de données ; janvier et avril absents de l'entraînement.",
+    "PageValues domine : elle n'est connue que pendant la session et ne montre aucune causalité.",
+    "Une probabilité n'est pas une certitude ; le seuil maximise le F1, pas un coût métier réel.",
+    "À surveiller : saisonnalité, refonte du site, nouvelles campagnes (dérive)."
+  ]
+}
