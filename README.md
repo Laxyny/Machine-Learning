@@ -1,6 +1,6 @@
 # Machine Learning - Projet A : prédire la conversion d'une session e-commerce
 
-**Auteurs :** Winner, Widad, Doralie, Kevin — Mastère Dév, Data & IA, IPSSI.
+**Auteurs :** Winner, Widad, Doralie, Kevin .
 (Détail des contributions par jour : [`CONTRIBUTIONS.md`](CONTRIBUTIONS.md).)
 
 ## 1. Objectif et limites
