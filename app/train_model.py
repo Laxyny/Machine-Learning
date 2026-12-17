@@ -1,4 +1,4 @@
-"""
+﻿"""
 Entraînement et sérialisation du modèle de production (Jour 4, activité 4.1).
 
 Usage (depuis le dossier app/, environnement activé) :
@@ -62,14 +62,14 @@ def construire_pipeline() -> Pipeline:
 
 
 def main() -> None:
-    # TODO 4.1.a — Charger les données du projet avec un chemin relatif à DATA.
+    # 4.1.a — Charger les données du projet avec un chemin relatif à DATA.
     fichier = DATA / "projet_A" / "online_shoppers_intention.csv"
     donnees = pd.read_csv(fichier)
     X = donnees[RAW_COLUMNS]                    # données BRUTES : la préparation est dans le Pipeline
     y = donnees["Revenue"].astype(int)
     print(f"Données : {fichier.relative_to(ROOT)} ({len(donnees)} sessions, taux d'achat {y.mean():.1%})")
 
-    # TODO 4.1.b — Reproduire EXACTEMENT le découpage du J3 (développement / test).
+    # 4.1.b — Reproduire EXACTEMENT le découpage du J3 (développement / test).
     # Mêmes découpages qu'au J1/J3 (60 / 20 / 20, stratifiés, graine 42) ; développement = train + validation.
     X_temp, X_test, y_temp, y_test = train_test_split(X, y, test_size=0.20, stratify=y, random_state=SEED)
     X_train, X_val, y_train, y_val = train_test_split(X_temp, y_temp, test_size=0.25, stratify=y_temp,
@@ -78,7 +78,7 @@ def main() -> None:
     y_dev = pd.concat([y_train, y_val])
     print(f"Développement {len(X_dev)} | test {len(X_test)}")
 
-    # TODO 4.1.c — Construire le Pipeline COMPLET avec le modèle optimisé du J3 (et choisir le seuil hors-échantillon).
+    # 4.1.c — Construire le Pipeline COMPLET avec le modèle optimisé du J3 (et choisir le seuil hors-échantillon).
     modele = construire_pipeline()
     cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=SEED)
     proba_oof = cross_val_predict(modele, X_dev, y_dev, cv=cv, method="predict_proba")[:, 1]
@@ -88,7 +88,7 @@ def main() -> None:
     print(f"Seuil retenu (F1 maximal hors-échantillon, sur le développement) : {seuil:.2f} "
           f"-> F1 {max(f1_oof):.3f}")
 
-    # TODO 4.1.d — Entraîner sur le jeu de développement et évaluer UNE fois sur le test.
+    # 4.1.d — Entraîner sur le jeu de développement et évaluer UNE fois sur le test.
     modele.fit(X_dev, y_dev)
     proba_test = modele.predict_proba(X_test)[:, 1]
     pred_test = (proba_test >= seuil).astype(int)
@@ -101,7 +101,7 @@ def main() -> None:
     }
     print("Métriques de test :", metriques)
 
-    # TODO 4.1.e — Sérialiser le Pipeline dans models/model.joblib et écrire la fiche models/model.json.
+    # 4.1.e — Sérialiser le Pipeline dans models/model.joblib et écrire la fiche models/model.json.
     fiche = {
         "model_name": "Random Forest optimisé — probabilité d'achat d'une session (projet A)",
         "model_version": MODEL_VERSION,
