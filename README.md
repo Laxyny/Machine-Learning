@@ -1,7 +1,8 @@
 # Machine Learning - Projet A : prédire la conversion d'une session e-commerce
 
-**Auteurs :** Winner, Widad, Doralie, Kevin .
-(Détail des contributions par jour : [`CONTRIBUTIONS.md`](CONTRIBUTIONS.md).)
+**Auteurs** — Winner Isac KODJO, Widad MASGHAR, Doralie KAMDOUM MINLO et Kevin GREGOIRE.
+
+[Répartition du travail par jour](CONTRIBUTIONS.md)
 
 ## 1. Objectif et limites
 
@@ -72,43 +73,29 @@ des probabilités hors échantillon (validation croisée sur le jeu de développ
 
 Python 3.12 recommandé (testé avec Python 3.12 et les versions épinglées de `requirements.txt`).
 
-Depuis la racine du dépôt :
+À la racine du dépôt, créez l'environnement avec `python -m venv .venv`. Activez-le dans chaque terminal avant de passer dans `app/`.
 
-```bash
-python -m venv .venv
+| Terminal | Commande d'activation |
+|---|---|
+| Windows PowerShell | `.\.venv\Scripts\Activate.ps1` |
+| macOS / Linux | `source .venv/bin/activate` |
 
-# Windows (PowerShell)
-.venv\Scripts\Activate.ps1
-# macOS / Linux
-source .venv/bin/activate
-
-pip install -r requirements.txt
-```
-
-Pour n'installer que l'application (API + WebApp + tests), `pip install -r app/requirements.txt` suffit.
+Installez les dépendances une seule fois depuis la racine avec `python -m pip install -r requirements.txt`.
+Pour l'application seule (API, WebApp et tests), `python -m pip install -r app/requirements.txt` suffit.
 
 ## 4. Commandes de lancement, dans l'ordre
 
-Toutes les commandes se lancent **depuis le dossier `app/`**, avec l'environnement activé.
+Dans chaque terminal, lancez `cd app` depuis la racine après avoir activé l'environnement.
+Laissez les terminaux 1 et 2 ouverts pendant les essais.
 
-```bash
-cd app
+| Étape | Terminal | Commande |
+|---|---|---|
+| 1. Réentraîner le modèle (facultatif) | 1 | `python train_model.py` |
+| 2. Démarrer l'[API](http://127.0.0.1:8000/docs) | 1 | `python -m uvicorn api.main:app --reload` |
+| 3. Ouvrir l'[interface Streamlit](http://localhost:8501) | 2 | `python -m streamlit run webapp/app.py` |
+| 4. Exécuter les tests | 3 | `python -m pytest -q` |
 
-# 1. Entraîner et sérialiser le modèle -> app/models/model.joblib et app/models/model.json
-python train_model.py
-
-# 2. Lancer l'API (terminal 1) -> http://127.0.0.1:8000/docs
-uvicorn api.main:app --reload
-
-# 3. Lancer l'interface Streamlit (terminal 2) -> http://localhost:8501
-streamlit run webapp/app.py
-
-# 4. Exécuter les tests
-pytest -q
-```
-
-- `model.joblib` et `model.json` sont déjà fournis dans `app/models/` ; `python train_model.py` les
-  régénère à l'identique (mêmes métriques que le J3).
+- Le dépôt contient déjà `app/models/model.joblib` et `app/models/model.json`. L'étape 1 remplace ces deux fichiers.
 - L'API doit être démarrée **avant** d'utiliser la WebApp : l'interface appelle `/health` puis
   `POST /predict` par HTTP et n'importe jamais joblib.
 - Si le port 8000 est déjà occupé, lancez l'API sur un autre port, par exemple
@@ -129,7 +116,16 @@ OpenAPI sur `/openapi.json`.
 
 ## 5. Exemple de requête curl et réponse réelle
 
-Depuis `app/`, avec l'API démarrée sur le port 8000 :
+Dans le terminal 3, depuis `app/`, envoyez [`exemple.json`](app/exemple.json) à l'API.
+Si vous avez changé le port de l'API, remplacez `8000` par le port choisi.
+
+**Windows PowerShell**
+
+```powershell
+curl.exe -X POST http://127.0.0.1:8000/predict -H "Content-Type: application/json" -d "@exemple.json"
+```
+
+**Bash (macOS / Linux)**
 
 ```bash
 curl -X POST http://127.0.0.1:8000/predict \
@@ -152,13 +148,16 @@ Le fichier `app/exemple.json` contient une session réaliste de novembre :
 }
 ```
 
-**Réponse réelle (HTTP 200) :**
+**Réponse obtenue avec le modèle 1.0.0 (HTTP 200)**
 
 ```json
-{"purchase_probability":0.7896721784809805,"predicted_purchase":true,"decision_threshold":0.63,"model_version":"1.0.0","warnings":[]}
+{"purchase_probability":0.7896721784809806,"predicted_purchase":true,"decision_threshold":0.63,"model_version":"1.0.0","warnings":[]}
 ```
 
-La probabilité 0,79 dépasse le seuil 0,63 : l'achat est prédit. Les cas d'erreur sont vérifiés dans
+Pour cette session, le modèle estime la probabilité d'achat à **78,97 %**. Elle dépasse le seuil de **63 %**,
+donc l'API renvoie `predicted_purchase: true`. Les dernières décimales de la probabilité peuvent varier légèrement.
+
+Les cas d'erreur sont vérifiés dans
 [`preuves_J4/recette_api.md`](preuves_J4/recette_api.md) : valeur hors bornes (`BounceRates = 1.5`),
 champ manquant (`PageValues` retiré) ou champ en trop (`Revenue` ajouté) → **422** ; mois inconnu
 (`Month = "Jan"`) → **200** avec un avertissement. Si le modèle est absent, `/predict` répond **503**
@@ -166,8 +165,9 @@ et une erreur interne répond **500** sans exposer de trace Python.
 
 ## 6. Performances de test du modèle retenu
 
-Modèle `1.0.0`, évalué sur le **jeu de test** (2 466 sessions, 20 % stratifié, `random_state=42`),
-jamais utilisé pour l'entraînement ni pour le choix du seuil :
+Le Random Forest `1.0.0` a été entraîné sur 9 864 sessions de développement. Le seuil de **0,63**
+a été choisi par validation croisée sur ces sessions. Les **2 466 sessions de test** ont été réservées
+à l'évaluation finale (20 % des données, découpage stratifié sur `Revenue`, `random_state=42`).
 
 | Métrique | Valeur |
 |---|---|
@@ -177,8 +177,10 @@ jamais utilisé pour l'entraînement ni pour le choix du seuil :
 | F1 (classe achat) | 0,6700 |
 | ROC-AUC | 0,9303 |
 
-Seuil de décision : **0,63**. Effectif : 9 864 sessions de développement (taux d'achat 15,47 %) et
-2 466 de test. Détail complet dans `app/models/model.json`.
+Le modèle repère **70,94 % des sessions avec achat**. Parmi les sessions pour lesquelles il prédit
+un achat, **63,47 %** se terminent effectivement par un achat.
+
+Les résultats sont enregistrés dans le champ `test_metrics` de la [fiche du modèle](app/models/model.json).
 
 ## 7. Captures d'écran
 
