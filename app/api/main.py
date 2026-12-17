@@ -37,17 +37,50 @@ def health() -> dict:
     return {"status": "ok", "model_loaded": model is not None, "model_version": meta.get("model_version")}
 
 
-# TODO 4.3.a — Gestion des erreurs : 503 si le modèle est absent, 400 pour une règle métier,
-#              gestionnaire global qui renvoie un 500 générique et journalise la trace côté serveur.
+# ── Gestion des erreurs (étape 4.3.a) ────────────────────────────────────────────────────────
+def modele_disponible() -> None:
+    """Lève un 503 tant que le modèle n'est pas chargé (service momentanément indisponible)."""
+    if model is None:
+        raise HTTPException(status_code=503,
+                            detail="Modèle non chargé : lancez d'abord python train_model.py.")
+
+
+@app.exception_handler(Exception)
+async def erreur_interne(request: Request, exc: Exception) -> JSONResponse:
+    """Filet de sécurité : trace complète côté serveur (logs), 500 générique côté client.
+
+    Le client ne reçoit JAMAIS la trace Python ni le détail interne : seulement un message neutre.
+    (Le 400 reste réservé aux règles métier ; le 422 est produit automatiquement par Pydantic.)
+    """
+    log.exception("Erreur interne non gérée sur %s %s", request.method, request.url.path)
+    return JSONResponse(status_code=500, content={"detail": "Erreur interne du serveur."})
 
 
 @app.post("/predict", response_model=PredictionOutput)
 def predict(payload: PredictionInput) -> PredictionOutput:
-    # TODO 4.2.b — Construire l'entrée du modèle, prédire, appliquer le seuil, renvoyer PredictionOutput.
-    # TODO 4.2.c — Ajouter les avertissements métier (voir le document de TP).
-    if model is None:
-        raise HTTPException(status_code=503, detail="Modèle non chargé : lancez d'abord python train_model.py")
-    raise HTTPException(status_code=501, detail="Endpoint à implémenter (TODO 4.2.b)")
+    """Prédit la probabilité d'achat d'une session (requête validée par PredictionInput)."""
+    modele_disponible()
+
+    # 4.2.b — une ligne de données BRUTES : le Pipeline sérialisé fait variables + préparation + modèle
+    X = pd.DataFrame([payload.model_dump()])
+    proba = float(model.predict_proba(X)[0, 1])
+    seuil = float(meta.get("decision_threshold", 0.5))
+
+    # 4.2.c — avertissements métier : mois jamais vus pendant l'entraînement (Jan, Apr)
+    avertissements: list[str] = []
+    if payload.Month not in meta.get("months_seen_in_training", []):
+        avertissements.append(f"Mois « {payload.Month} » absent des données d'entraînement : "
+                              "prédiction moins fiable.")
+
+    log.info("Prédiction : proba=%.4f seuil=%.2f decision=%s mois=%s",
+             proba, seuil, proba >= seuil, payload.Month)
+    return PredictionOutput(
+        purchase_probability=proba,
+        predicted_purchase=bool(proba >= seuil),
+        decision_threshold=seuil,
+        model_version=str(meta.get("model_version", "inconnue")),
+        warnings=avertissements,
+    )
 
 
 # Complémentaire C4.1 — fiche du modèle
