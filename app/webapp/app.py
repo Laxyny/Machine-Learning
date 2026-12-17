@@ -20,28 +20,24 @@ VISITEURS = {
     "Other": "Autre",
 }
 
-st.set_page_config(page_title="Probabilité d’achat", page_icon=":material/shopping_bag:", layout="wide")
+st.set_page_config(page_title="Probabilité d’achat", layout="wide")
 st.html("""
 <style>
-    .stMainBlockContainer {max-width: 1240px; padding-top: 3.5rem; padding-bottom: 2rem;}
-    .stMainBlockContainer h1 {letter-spacing: -0.035em; font-size: 2rem; padding: 0;}
-    .stMainBlockContainer h3 {font-size: 1.16rem; padding: 0 0 .65rem; border-bottom: 1px solid #d9e1ef;}
-    [data-testid="stForm"] > div {gap: 1.25rem;}
-    [data-testid="stForm"] [data-testid="stColumn"]:has(h3) {
-        min-width: min(100%, 310px); padding: 1.25rem; box-shadow: 0 3px 8px #18335806;
+    .stMainBlockContainer {max-width: 1160px; padding: 4rem clamp(1rem, 4vw, 3rem) 2rem;}
+    .stMainBlockContainer h1 {font-size: 1.85rem; font-weight: 600; padding: 0;}
+    .stMainBlockContainer [data-testid="stCaptionContainer"] p {color: #58625d;}
+    .stMainBlockContainer h3 {font-size: 1.1rem; font-weight: 600; padding: 0 0 .5rem;}
+    [data-testid="stForm"] {border-block: 1px solid #d5d9d6; padding-block: 1.5rem;}
+    [data-testid="stFormSubmitButton"] {margin-top: .5rem;}
+    [data-testid="stForm"] [data-testid="stColumn"]:has(h3) {min-width: min(100%, 275px);}
+    [data-testid="stFormSubmitButton"] button {padding-inline: 1.4rem;}
+    [data-testid="stMetricValue"] {font-size: clamp(1.25rem, 2vw, 1.6rem);}
+    [data-testid="stAlertContainer"]:has([data-testid="stAlertContentInfo"]) {
+        background: transparent; padding: 0; color: #555e59;
     }
-    [data-testid="stForm"] [data-testid="stColumn"]:has(h3), [data-testid="stMetric"] {
-        background: light-dark(white, #1d2739);
-    }
-    [data-testid="stMetricValue"] {font-size: clamp(1.3rem, 2.2vw, 2rem);}
-    @media (max-width: 1220px) {
-        .stMainBlockContainer {padding-inline: 1.25rem;}
-        [data-testid="stForm"] [data-testid="stColumn"]:has(h3) {padding: 1rem; min-width: min(100%, 298px);}
-    }
-    [data-testid="stFormSubmitButton"] button {min-height: 2.85rem;}
-    @media (max-width: 768px) {
-        .stMainBlockContainer {padding: 3.5rem 1rem 1rem;}
-        .stMainBlockContainer h1 {font-size: 1.65rem;}
+    [data-testid="stAlertContentInfo"] p {font-size: .9rem;}
+    @media (max-width: 1080px) {
+        [data-testid="stHorizontalBlock"]:has(h3) {column-gap: 2rem;}
     }
 </style>
 """)
@@ -102,14 +98,12 @@ def afficher_prediction(resultat: dict) -> None:
         st.error("La réponse de prédiction est incomplète ou invalide.")
         return
 
-    st.markdown("**Dernière prédiction**")
-    p, d, s = st.columns(3)
-    p.metric("Probabilité d’achat", pourcentage(proba), border=True)
-    d.metric("Décision", "Achat prédit" if decision else "Pas d’achat prédit", border=True)
-    s.metric("Seuil de décision", pourcentage(seuil), border=True)
-    st.progress(float(proba))
-    st.caption(f"Modèle v{resultat.get('model_version', 'inconnue')} · "
-               "Relancez la prédiction après toute modification des champs.")
+    p, d, s = st.columns(3, gap="large")
+    p.metric("Probabilité d’achat", pourcentage(proba))
+    p.progress(float(proba))
+    d.metric("Décision", "Achat prédit" if decision else "Pas d’achat prédit")
+    s.metric("Seuil de décision", pourcentage(seuil))
+    st.caption(f"Dernière prédiction · Modèle v{resultat.get('model_version', 'inconnue')}")
     for message in resultat.get("warnings") or []:
         st.warning(message)
 
@@ -129,9 +123,9 @@ def saisir_session() -> dict:
     for champ, valeur in EXEMPLE.items():
         st.session_state.setdefault(champ, valeur)
     donnees = {}
-    navigation, comportement, profil = st.columns(3, gap="medium", border=True)
+    navigation, comportement, profil = st.columns(3, gap="large")
     with navigation:
-        st.subheader(":primary[:material/web:] Navigation")
+        st.subheader("Navigation", anchor=False)
         for champ, libelle in [
             ("ProductRelated", "Pages produits"),
             ("Administrative", "Pages administratives"),
@@ -144,7 +138,7 @@ def saisir_session() -> dict:
             donnees[cle] = temps.number_input("Durée (s)", min_value=0.0, step=1.0, key=cle)
 
     with comportement:
-        st.subheader(":primary[:material/monitoring:] Engagement")
+        st.subheader("Engagement", anchor=False)
         donnees["PageValues"] = st.number_input(
             "Valeur moyenne des pages", min_value=0.0, step=0.5, key="PageValues"
         )
@@ -157,7 +151,7 @@ def saisir_session() -> dict:
             donnees[champ] = round(taux / 100, 3)
 
     with profil:
-        st.subheader(":primary[:material/person_outline:] Profil de la session")
+        st.subheader("Profil de la session", anchor=False)
         donnees["VisitorType"] = st.selectbox(
             "Type de visiteur", list(VISITEURS), format_func=VISITEURS.get, key="VisitorType"
         )
@@ -179,24 +173,22 @@ def reinitialiser():
     st.session_state.update(EXEMPLE)
 
 
-entete, statut = st.columns([3, 1], vertical_alignment="center")
-entete.title("Probabilité d’achat")
-entete.caption("Décrivez une session e-commerce pour estimer ses chances de conversion.")
 etat = appeler_api("GET", "/health")
-with statut.container(horizontal=True, horizontal_alignment="right"):
+with st.container(horizontal=True, horizontal_alignment="distribute", vertical_alignment="center"):
+    st.title("Probabilité d’achat", anchor=False, width="content")
     if etat and etat.get("model_loaded"):
-        st.badge(f"API connectée · v{etat.get('model_version', 'inconnue')}", icon=":material/check_circle:", color="green")
+        statut = f"API connectée · v{etat.get('model_version', 'inconnue')}"
     elif etat:
-        st.badge("Modèle indisponible", color="orange")
+        statut = "Modèle indisponible"
     else:
-        st.badge("API indisponible", color="red")
+        statut = "API indisponible"
+    st.caption(statut, width="content")
 
 with st.form("session", border=False):
     donnees = saisir_session()
-    action, exemple = st.columns([2, 1])
-    predire = action.form_submit_button("Prédire", type="primary", width="stretch", icon=":material/auto_graph:")
-    exemple.form_submit_button("Réinitialiser", width="stretch", icon=":material/restart_alt:",
-                               on_click=reinitialiser)
+    with st.container(horizontal=True):
+        predire = st.form_submit_button("Prédire", type="primary")
+        st.form_submit_button("Réinitialiser", on_click=reinitialiser)
 
 if predire and etat is not None:
     resultat = appeler_api("POST", "/predict", donnees)
@@ -204,6 +196,5 @@ if predire and etat is not None:
         afficher_prediction(resultat)
 
 # 4.4.d — Ces limites restent visibles, même lorsque l’API est indisponible.
-st.info("La probabilité d’achat est une estimation, pas une certitude. "
-        "Les prédictions sont moins fiables en janvier et en avril, deux mois absents de l’entraînement.",
-        icon=":material/info:")
+st.info("Cette estimation ne garantit pas un achat. Elle est moins fiable en janvier et en avril, "
+        "deux mois absents des données d’entraînement.")

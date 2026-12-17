@@ -1,9 +1,13 @@
 [theme]
 base = "light"
-primaryColor = "#3156cd"
-backgroundColor = "#f4f7fc"
-secondaryBackgroundColor = "#f3f6fb"
-textColor = "#172942"
-borderColor = "#d9e1ef"
+primaryColor = "#254d43"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#fafafa"
+textColor = "#222624"
+borderColor = "#d5d9d6"
 showWidgetBorder = true
-baseRadius = "0.65rem"
+baseRadius = "0.25rem"
+buttonRadius = "0.25rem"
+
+[client]
+toolbarMode = "minimal"
