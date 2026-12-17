@@ -58,7 +58,6 @@ async def erreur_interne(request: Request, exc: Exception) -> JSONResponse:
 
 @app.post("/predict", response_model=PredictionOutput)
 def predict(payload: PredictionInput) -> PredictionOutput:
-    """Prédit la probabilité d'achat d'une session (requête validée par PredictionInput)."""
     modele_disponible()
 
     # 4.2.b — une ligne de données BRUTES : le Pipeline sérialisé fait variables + préparation + modèle
